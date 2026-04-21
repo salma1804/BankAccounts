@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Transaction History</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        h2 { color: #2c3e50; }
+        table { border-collapse: collapse; width: 90%; margin-top: 20px; }
+        table, th, td { border: 1px solid #ccc; }
+        th, td { padding: 8px; text-align: center; }
+        th { background-color: #f2f2f2; }
+        .TRANSFER { color: #8e44ad; font-weight: bold; }
+        a { color: #3498db; }
+        .empty { color: gray; margin-top: 20px; }
+    </style>
+</head>
+<body>
+<a th:href="@{/clients}">← Back to Clients</a>
+<h2>Transaction History — Account #<span th:text="${accountId}"></span></h2>
+
+<p class="empty" th:if="${#lists.isEmpty(transactions)}">No transactions found for this account.</p>
+
+<table th:if="${!#lists.isEmpty(transactions)}">
+    <thead>
+    <tr>
+        <th>ID</th>
+        <th>Date</th>
+        <th>Type</th>
+        <th>From</th>
+        <th>To</th>
+        <th>Amount</th>
+        <th>Description</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="t : ${transactions}">
+        <td th:text="${t.id}"></td>
+        <td th:text="${#temporals.format(t.date, 'dd/MM/yyyy HH:mm')}"></td>
+        <td th:text="${t.type}" th:class="${t.type}"></td>
+        <td th:text="${t.fromAccountNumber != null ? t.fromAccountNumber : '-'}"></td>
+        <td th:text="${t.toAccountNumber != null ? t.toAccountNumber : '-'}"></td>
+        <td th:text="${t.amount}"></td>
+        <td th:text="${t.description != null ? t.description : '-'}"></td>
+    </tr>
+    </tbody>
+</table>
+
+<br/>
+<a th:href="@{/transactions/transfer}">
+    <button style="background-color:#3498db; color:white; border:none; padding:8px 16px; cursor:pointer;">
+        Make a Transfer
+    </button>
+</a>
+</body>
+</html>

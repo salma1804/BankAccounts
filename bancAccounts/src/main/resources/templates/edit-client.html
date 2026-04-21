@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Edit Client</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        h2 { color: #2c3e50; }
+        input { padding: 6px; margin: 5px; display: block; margin-bottom: 10px; }
+        button { padding: 8px 16px; background-color: #3498db; color: white; border: none; cursor: pointer; }
+        a { color: #3498db; }
+    </style>
+</head>
+<body>
+
+<a th:href="@{/clients}">← Back to Clients</a>
+<h2>Edit Client</h2>
+
+<form th:action="@{/clients/update}" th:object="${client}" method="post">
+    <!-- Hidden field to carry the ID so JPA knows to UPDATE not INSERT -->
+    <input type="hidden" th:field="*{id}" />
+
+    <label>Full Name</label>
+    <input type="text" th:field="*{fullName}" required />
+
+    <label>Email</label>
+    <input type="email" th:field="*{email}" required />
+
+    <button type="submit">Save Changes</button>
+</form>
+
+</body>
+</html>

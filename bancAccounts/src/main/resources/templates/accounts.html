@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Accounts</title>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        h2 { color: #2c3e50; }
+        input, select { padding: 6px; margin: 5px; }
+        button { padding: 6px 12px; background-color: #3498db; color: white; border: none; cursor: pointer; }
+        .delete-btn { background-color: #e74c3c; }
+        table { border-collapse: collapse; width: 80%; margin-top: 20px; }
+        table, th, td { border: 1px solid #ccc; }
+        th, td { padding: 8px; text-align: center; }
+        th { background-color: #f2f2f2; }
+        a { color: #3498db; }
+    </style>
+</head>
+<body>
+
+<a th:href="@{/clients}">← Back to Clients</a>
+<h2 th:text="'Accounts for: ' + ${client.fullName}"></h2>
+
+<h3>Add New Account</h3>
+<form th:action="@{/accounts/save}" method="post">
+    <input type="hidden" name="clientId" th:value="${client.id}" />
+    <input type="text" name="accountNumber" placeholder="Account Number" required />
+    <input type="number" name="balance" placeholder="Initial Balance" step="0.01" required />
+    <select name="type">
+        <option th:each="t : ${accountTypes}" th:value="${t}" th:text="${t}"></option>
+    </select>
+    <button type="submit">Add Account</button>
+</form>
+
+<h3>Account List</h3>
+<table id="accountsTable">
+    <thead>
+    <tr><th>ID</th><th>Account Number</th><th>Balance</th><th>Type</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+    <tr th:each="acc : ${client.accounts}" th:id="'row-' + ${acc.id}">
+        <td th:text="${acc.id}"></td>
+        <td th:text="${acc.accountNumber}"></td>
+        <td th:text="${acc.balance}"></td>
+        <td th:text="${acc.type}"></td>
+        <td>
+            <button class="delete-btn"
+                    th:attr="data-id=${acc.id}, data-client=${client.id}"
+                    onclick="deleteAccount(this)">Delete</button>
+        </td>
+        <td>
+            <a th:href="@{/transactions/history/{id}(id=${acc.id})}">
+                <button style="background-color:#8e44ad; color:white; border:none; padding:6px 12px; cursor:pointer;">
+                    History
+                </button>
+            </a>
+            <button class="delete-btn"
+                    th:attr="data-id=${acc.id}, data-client=${client.id}"
+                    onclick="deleteAccount(this)">Delete</button>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<script>
+    function deleteAccount(button) {
+        const id = button.getAttribute("data-id");
+        const clientId = button.getAttribute("data-client");
+        fetch(`/accounts/delete/requestparam?id=${id}&clientId=${clientId}`, { method: "POST" })
+            .then(r => { if (r.ok) document.getElementById('row-' + id).remove(); });
+    }
+</script>
+</body>
+</html>

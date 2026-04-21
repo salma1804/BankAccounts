@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Clients</title>
+    <a th:href="@{/statistics}">
+        <button style="background-color:#2c3e50; color:white; border:none;
+                   padding:8px 16px; cursor:pointer; float:right;">
+            📊 Statistics
+        </button>
+    </a>
+    <meta charset="UTF-8">
+    <style>
+        body { font-family: Arial, sans-serif; margin: 40px; }
+        h2 { color: #2c3e50; }
+        input { padding: 6px; margin: 5px; }
+        button { padding: 6px 12px; background-color: #3498db; color: white; border: none; cursor: pointer; }
+        .delete-btn { background-color: #e74c3c; }
+        .view-btn { background-color: #27ae60; }
+        .edit-btn { background-color: #f39c12; }
+        table { border-collapse: collapse; width: 80%; margin-top: 20px; }
+        table, th, td { border: 1px solid #ccc; }
+        th, td { padding: 8px; text-align: center; }
+        th { background-color: #f2f2f2; }
+    </style>
+</head>
+<body>
+
+<h2>Add New Client</h2>
+<form th:action="@{/clients/save}" th:object="${client}" method="post">
+    <input type="text" th:field="*{fullName}" placeholder="Full Name" required />
+    <input type="email" th:field="*{email}" placeholder="Email" required />
+    <button type="submit">Add</button>
+</form>
+
+<h2>Clients List</h2>
+<table>
+    <thead>
+    <tr><th>ID</th><th>Full Name</th><th>Email</th><th>Actions</th></tr>
+    </thead>
+    <tbody>
+    <tr th:each="c : ${clients}" th:id="'row-' + ${c.id}">
+        <td th:text="${c.id}"></td>
+        <td th:text="${c.fullName}"></td>
+        <td th:text="${c.email}"></td>
+        <td>
+            <!-- ✅ Edit button → goes to edit form -->
+            <a th:href="@{/clients/edit/{id}(id=${c.id})}">
+                <button class="edit-btn">Edit</button>
+            </a>
+            <!-- ✅ Accounts button → goes to client's accounts page -->
+            <a th:href="@{/clients/{id}/accounts(id=${c.id})}">
+                <button class="view-btn">Accounts</button>
+            </a>
+            <!-- ✅ Delete button → calls fetch DELETE -->
+            <button class="delete-btn"
+                    th:attr="data-id=${c.id}"
+                    onclick="deleteClient(this)">Delete</button>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<script>
+    function deleteClient(button) {
+        const id = button.getAttribute("data-id");
+        fetch(`/clients/delete/requestparam?id=${id}`, { method: "POST" })
+            .then(r => { if (r.ok) document.getElementById('row-' + id).remove(); });
+    }
+</script>
+</body>
+</html>
